@@ -4,11 +4,8 @@ import Ai
 import time
 
 def main():
-
     pygame.init()
     pygame.font.init()
-
-
 
     black = (0, 0, 0)
     blue = (0, 0, 255)
@@ -16,45 +13,40 @@ def main():
     yellow = (255, 255, 0)
     white = (255, 255, 255)
 
-
     width = 700
-    height = 950
-    radius = 40
+    height = 570
+    radius = 28
     clock = pygame.time.Clock()
     screen = pygame.display.set_mode((width, height))
     screen.fill(white)
     pygame.display.set_caption("Connect four")
 
+    myFont = pygame.font.SysFont("arial", 26, bold=True)
+    myFont2 = pygame.font.SysFont("arial", 16, bold=True)
 
-    myFont = pygame.font.SysFont("arial", 30, bold=True)
-    myFont2 = pygame.font.SysFont("arial", 18, bold=True)
-
-    board_area = pygame.Rect(0,150,700,600)
+    board_area = pygame.Rect(0,150,490,420)
 
     restartButton = pygame.Rect(540, 20, 140, 60)
     scorePanel = pygame.Rect(20, 20, 500, 60)
     timePanel = pygame.Rect(20, 85, 660, 60)
-    levelPanel = pygame.Rect(110, 746 ,460, 50)
-    algorithm_panel = pygame.Rect(110, 855, 460, 40)
+    levelPanel = pygame.Rect(500, 155 ,190, 50)
+    algorithm_panel = pygame.Rect(500, 365, 190, 50)
     pygame.draw.rect(screen, black, algorithm_panel)
-    sub_algorithm_panel = myFont.render("Algorytm myślenia bota", True, white)
-    screen.blit(sub_algorithm_panel, (170, 856))
+    sub_algorithm_panel = myFont.render("Algorytm", True, white)
+    screen.blit(sub_algorithm_panel, (535, 373))
 
     algorithm_array = []
-    algorithm_minimax = pygame.Rect(360, 900 ,210, 40)
-    algorithm_minimax_alfa_beta = pygame.Rect(110, 900, 210, 40)
+    algorithm_minimax = pygame.Rect(500, 430 ,190, 60)
+    algorithm_minimax_alfa_beta = pygame.Rect(500, 505, 190, 60)
     sub_algorithm_minimax = myFont2.render("MINIMAX", True, white)
-    sub_algorithm_minimax_alfa_beta = myFont2.render("MINIMAX_ALFA_BETA", True, white)
-
-
-    screen.blit(sub_algorithm_minimax, (424, 910))
-    screen.blit(sub_algorithm_minimax_alfa_beta, (119, 910)) #DOBRZE
+    sub_algorithm_minimax_alfa_beta = myFont2.render("MINIMAX + ALFA-BETA", True, white)
+  
     algorithm_array.append((algorithm_minimax, "MINIMAX"))
     algorithm_array.append((algorithm_minimax_alfa_beta, "MINIMAX_ALPHA_BETA"))
 
-    subLevelPanel = myFont.render("Poziom trudności (zagłębienie)", True, white)
+    subLevelPanel = myFont.render("Głębokość", True, white)
     pygame.draw.rect(screen, black, levelPanel)
-    screen.blit(subLevelPanel, (120, 755))
+    screen.blit(subLevelPanel, (523, 163))
 
     algorithm_choice = "MINIMAX"
     ai_depth = 2
@@ -62,10 +54,8 @@ def main():
 
     for i in range(8):
 
-        lev_rect = pygame.Rect(20 + 86*i, 800, 50, 50)
+        lev_rect = pygame.Rect(500 + 50 * (i % 4), 220 + 65 * (i // 4), 40, 55)
         lev_array.append((lev_rect, i+1))
-
-
 
     pygame.draw.rect(screen, blue, restartButton)
     pygame.draw.rect(screen, blue, scorePanel)
@@ -74,7 +64,6 @@ def main():
     timeSub = myFont.render("Czas myślenia bota: ", True, white)
     screen.blit(sub, (555, 35))
     screen.blit(timeSub, (35, 100))
-
 
     myBoard = Board.createBoard()
     show_message = False
@@ -85,16 +74,19 @@ def main():
             theColor = red if ai_depth == level else blue
             pygame.draw.rect(screen, theColor, lev_rect)
             sub_for_level = myFont.render(str(level), True, white)
-            screen.blit(sub_for_level, (37+86*(level-1), 808))
+            screen.blit(sub_for_level, (lev_rect.x + 13, lev_rect.y + 12))
+
         for algorithm_rect, choice in algorithm_array:
             rect_color = red if choice == algorithm_choice else blue
             pygame.draw.rect(screen, rect_color, algorithm_rect)
-        screen.blit(sub_algorithm_minimax, (424, 910))
-        screen.blit(sub_algorithm_minimax_alfa_beta, (119, 910))
+
+        screen.blit(sub_algorithm_minimax, (555, 450))
+        screen.blit(sub_algorithm_minimax_alfa_beta, (508, 525))
+
         for c in range(7):
             for r in range(6):
                 # Parametry: (ekran, kolor, (X, Y, szerokość, wysokość))
-                pygame.draw.rect(screen, blue, (5 + c * 100, (r+2) * 100-50, 90, 90))
+                pygame.draw.rect(screen, blue, (3 + c * 70, 153 + r * 70, 64, 64))
 
                 if board[r][c] == 1:
                     color = red
@@ -104,8 +96,8 @@ def main():
                     color = black
 
                 # Parametry: (ekran, kolor, (środek_X, środek_Y), promień)
-                center_x = int(5 + c*100 + 45)
-                center_y = int((r+2) * 100 -5)
+                center_x = c * 70 + 35
+                center_y = 185 + r * 70
 
                 pygame.draw.circle(screen, color, (center_x, center_y), radius)
         
@@ -120,7 +112,6 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-
 
             if event.type == pygame.MOUSEBUTTONDOWN:
 
@@ -157,10 +148,9 @@ def main():
                     if button_clicked:
                         continue
                             
-                
                 if turn == 1 and board_area.collidepoint(event.pos):
                     posX = event.pos[0]
-                    col = int (posX // 100)
+                    col = posX // 70
 
                     if Board.is_valid_location(myBoard, col):
                         Board.drop_piece(myBoard, col, turn)
@@ -215,8 +205,6 @@ def main():
 
             show_message = False
         clock.tick(60)
-
-            
 
     pygame.quit()
 
