@@ -1,6 +1,8 @@
 import Board
 import random
 
+nodes_visited = 0
+
 def evaluate_window(window, piece):
     score = 0
     opp_piece = 1 if piece == 2 else 2
@@ -62,6 +64,9 @@ def is_game_finished(board):
 
 
 def minimax_alpha_beta(board, depth, maximizingBot, alpha, beta):
+    global nodes_visited
+    nodes_visited += 1
+
     if depth == 0 or is_game_finished(board):
         if is_game_finished(board):
             if Board.check_win(board, 2):
@@ -116,6 +121,8 @@ def minimax_alpha_beta(board, depth, maximizingBot, alpha, beta):
 
 
 def minimax(board, depth, maximizingBot):
+    global nodes_visited
+    nodes_visited += 1
 
     if depth == 0 or is_game_finished(board):
         if is_game_finished(board):
@@ -157,6 +164,9 @@ def minimax(board, depth, maximizingBot):
 
 
 def get_best_move(board, depth, with_alpha_beta):
+    global nodes_visited
+    nodes_visited = 0
+
     if depth < 1:
         raise ValueError("Głębokość musi wynosić co najmniej 1")
     if is_game_finished(board):

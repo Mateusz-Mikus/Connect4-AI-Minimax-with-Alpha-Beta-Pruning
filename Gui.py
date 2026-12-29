@@ -179,6 +179,10 @@ def main():
                 think_time = end_time - start_time
                 subTime2 = myFont.render(f"{think_time:.3f} s", True, white)
                 screen.blit(subTime2, (360, 100))
+
+                nodes_text = myFont2.render(f"Węzły: {Ai.nodes_visited}", True, white)
+                screen.blit(nodes_text, (490, 105))
+                
                 Board.drop_piece(myBoard, best_col, turn)
                 draw_board(myBoard)
                 if Board.check_win(myBoard, turn):
